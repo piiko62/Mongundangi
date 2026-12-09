@@ -435,12 +435,23 @@
   }
 
   window.addEventListener('message', function (e) {
-    if (!e.data || e.data.type !== 'UNDANGAN_THEME' || !e.data.primary) return;
-    const rgb = hexToRgb(e.data.primary);
-    if (!rgb) return;
-    btn.style.setProperty('--fs-rgb', rgb);
-    btn.style.setProperty('--fs-color', e.data.primary);
-    btn.classList.add('is-theme-ready');
+    if (!e.data) return;
+
+    if (e.data.type === 'UNDANGAN_THEME' && e.data.primary) {
+      const rgb = hexToRgb(e.data.primary);
+      if (!rgb) return;
+      btn.style.setProperty('--fs-rgb', rgb);
+      btn.style.setProperty('--fs-color', e.data.primary);
+      btn.classList.add('is-theme-ready');
+      return;
+    }
+
+    if (e.data.type === 'UNDANGAN_OPENED' && !getFullscreenElement()) {
+      const req = enterFullscreen();
+      if (req && typeof req.catch === 'function') {
+        req.catch(function () {});
+      }
+    }
   });
       
     })();
