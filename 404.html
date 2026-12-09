@@ -1,1 +1,398 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
+  <!-- JUDUL & TAGLINE WEBSITE -->
+  <title>Platform Undangan Digital</title>
+  <meta name="description" content="Buat undangan digital online dengan desain elegan dan modern. Bagikan undangan pernikahan, ulang tahun, dan acara spesial lainnya dengan mudah melalui WhatsApp atau media sosial.">
+
+  <!-- FAVICON (IKON TAB BROWSER) -->
+  <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/128/6003/6003724.png">
+  <link rel="shortcut icon" type="image/png" href="https://cdn-icons-png.flaticon.com/128/6003/6003724.png">
+  <link rel="apple-touch-icon" href="https://in.nuruldigital.my.id/preview.png">
+
+  <!-- META TAG WHATSAPP / OPEN GRAPH PREVIEW -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Nurul Digital">
+  <meta property="og:url" content="https://in.nuruldigital.my.id/">
+  <meta property="og:title" content="Undangan Digital">
+  <meta property="og:description" content="Buat undangan digital dengan mudah, desain elegan dan modern, bagikan secara online kepada keluarga, sahabat, dan tamu undangan.">
+  <meta property="og:image" content="https://in.nuruldigital.my.id/preview.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+
+  <!-- META TAG TWITTER / TELEGRAM -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Undangan digital">
+  <meta name="twitter:description" content="Buat undangan digital dengan mudah, desain elegan dan modern, bagikan secara online kepada keluarga, sahabat, dan tamu undangan.">
+  <meta name="twitter:image" content="https://in.nuruldigital.my.id/preview.png">
+
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #f4f6f9;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100dvh;
+      border: 0;
+      display: block;
+    }
+
+    /* TOMBOL FLOATING FULLSCREEN — DESKTOP: SLIM VERTIKAL TANPA IKON */
+    .fs-float-btn {
+      position: fixed;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 9999;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 9px 5px;
+      border: 1px solid rgba(13, 110, 253, 0.45);
+      border-radius: 999px;
+      background: rgba(13, 110, 253, 0.22);
+      color: #0a58ca;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: grab;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+      opacity: 0.8;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: none;
+      outline: none;
+    }
+
+    .fs-float-btn.is-moved {
+      transform: none;
+    }
+
+    /* Hover hanya aktif di perangkat mouse (Desktop), tidak nyangkut di HP */
+    @media (hover: hover) and (pointer: fine) {
+      .fs-float-btn:hover {
+        opacity: 1;
+        background: rgba(13, 110, 253, 0.88);
+        border-color: rgba(255, 255, 255, 0.4);
+        color: #ffffff;
+      }
+
+      .fs-float-btn.is-active:hover {
+        background: rgba(33, 37, 41, 0.85);
+        color: #ffffff;
+      }
+    }
+
+    .fs-float-btn.is-dragging {
+      cursor: grabbing;
+      transition: none;
+      opacity: 1;
+      transform: scale(1.05);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.24);
+    }
+
+    .fs-float-btn.is-active {
+      background: rgba(33, 37, 41, 0.42);
+      border-color: rgba(255, 255, 255, 0.35);
+      color: #ffffff;
+    }
+
+    .fs-drag-grip {
+      opacity: 0.6;
+      font-size: 10px;
+      line-height: 1;
+      letter-spacing: 1px;
+    }
+
+    /* Sembunyikan ikon di Desktop */
+    .fs-icon-svg {
+      display: none;
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+    }
+
+    .fs-label {
+      writing-mode: vertical-rl;
+      text-orientation: mixed;
+      letter-spacing: 0.5px;
+      line-height: 1;
+    }
+
+    /* TAMPILAN MOBILE: BULAT KECIL DENGAN IKON FRAME */
+    @media (max-width: 768px) {
+      .fs-float-btn {
+        flex-direction: row;
+        right: 10px;
+        width: 42px;
+        height: 42px;
+        padding: 0;
+        border-radius: 50%;
+      }
+
+      .fs-drag-grip,
+      .fs-label {
+        display: none;
+      }
+
+      .fs-icon-svg {
+        display: block;
+      }
+    }
+
+    /* OVERLAY LOADING IFRAME */
+    .page-loader {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background-color: #f4f6f9;
+      color: #212529;
+      transition: opacity 0.35s ease, visibility 0.35s ease;
+    }
+
+    .page-loader.is-hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .loader-spinner {
+      width: 44px;
+      height: 44px;
+      border: 4px solid rgba(13, 110, 253, 0.18);
+      border-top-color: #0d6efd;
+      border-radius: 50%;
+      animation: loaderSpin 0.8s linear infinite;
+    }
+
+    .loader-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: #0d6efd;
+      letter-spacing: 0.2px;
+    }
+
+    .loader-sub {
+      font-size: 12px;
+      color: #6c757d;
+    }
+
+    @keyframes loaderSpin {
+      to { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+<!-- LAYAR LOADING SAAT IFRAME DIMUAT -->
+  <div id="pageLoader" class="page-loader" role="status" aria-live="polite">
+    <div class="loader-spinner"></div>
+    <div class="loader-title">Layanan Undangan Digital</div>
+    <div class="loader-sub">Memuat aplikasi, mohon tunggu...</div>
+  </div>
+  
+  <iframe
+    id="appFrame"
+    src=""
+    title="Undangan Digital"
+    allow="autoplay; clipboard-write; geolocation; fullscreen"
+    allowfullscreen>
+  </iframe>
+
+  <button id="fsToggleBtn" class="fs-float-btn" type="button" title="Klik: Full Layar | Geser: Naik/Turun" aria-label="Toggle Full Layar">
+    <span class="fs-drag-grip">⋯</span>
+    <svg id="fsIconSvg" class="fs-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M8 3H5a2 2 0 0 0-2 2v3"></path>
+      <path d="M16 3h3a2 2 0 0 1 2 2v3"></path>
+      <path d="M21 16v3a2 2 0 0 1-2 2h-3"></path>
+      <path d="M3 16v3a2 2 0 0 0 2 2h3"></path>
+    </svg>
+    <span id="fsLabel" class="fs-label">Full Layar</span>
+  </button>
+
+  <script>
+    (function () {
+      const btn = document.getElementById('fsToggleBtn');
+      const frame = document.getElementById('appFrame');
+      const iconSvg = document.getElementById('fsIconSvg');
+      const label = document.getElementById('fsLabel');
+      const STORAGE_KEY = 'fp_fs_btn_top_v2';
+
+      const loader = document.getElementById('pageLoader');
+      const GAS_EXEC_URL = 'https://script.google.com/a/~/macros/s/AKfycbyTrYH4WgeJlZTDX_lN2ohLdcbfHa0iiTL4KLrcOq2O4hdvo_ByLvxkGZnn9pJg3fiRVQ/exec';
+
+      if (frame) {
+        const path = window.location.pathname.replace(/^\/+|\/+$/g, '');
+        const search = window.location.search || '';
+        let targetUrl = GAS_EXEC_URL;
+    
+        if (path && path !== 'index.html' && path !== '404.html') {
+          targetUrl += '/' + path;
+        }
+        if (search) {
+          targetUrl += search;
+        }
+    
+        frame.src = targetUrl;
+      }
+
+      function hideLoader() {
+        if (loader && !loader.classList.contains('is-hidden')) {
+          loader.classList.add('is-hidden');
+        }
+      }
+
+      if (frame) {
+        frame.addEventListener('load', hideLoader);
+      }
+      // Pengaman jika jaringan lambat agar loading tetap terbuka maksimal 10 detik
+      setTimeout(hideLoader, 10000);
+      
+      const ICON_ENTER = '<path d="M8 3H5a2 2 0 0 0-2 2v3"></path><path d="M16 3h3a2 2 0 0 1 2 2v3"></path><path d="M21 16v3a2 2 0 0 1-2 2h-3"></path><path d="M3 16v3a2 2 0 0 0 2 2h3"></path>';
+      const ICON_EXIT  = '<path d="M8 3v3a2 2 0 0 1-2 2H3"></path><path d="M21 8h-3a2 2 0 0 1-2-2V3"></path><path d="M3 16h3a2 2 0 0 1 2 2v3"></path><path d="M16 21v-3a2 2 0 0 1 2-2h3"></path>';
+
+      let isDragging = false;
+      let hasMoved = false;
+      let startY = 0;
+      let startTop = 0;
+
+      function clampTop(val) {
+        const minTop = 12;
+        const maxTop = Math.max(minTop, window.innerHeight - btn.offsetHeight - 12);
+        return Math.min(Math.max(val, minTop), maxTop);
+      }
+
+      try {
+        const savedTop = localStorage.getItem(STORAGE_KEY);
+        if (savedTop !== null && !isNaN(parseFloat(savedTop))) {
+          btn.classList.add('is-moved');
+          btn.style.top = clampTop(parseFloat(savedTop)) + 'px';
+        }
+      } catch (e) {}
+
+      btn.addEventListener('pointerdown', function (e) {
+        if (e.button !== undefined && e.button !== 0) return;
+        isDragging = true;
+        hasMoved = false;
+        startY = e.clientY;
+        startTop = btn.getBoundingClientRect().top;
+        btn.setPointerCapture(e.pointerId);
+      });
+
+      btn.addEventListener('pointermove', function (e) {
+        if (!isDragging) return;
+        const dy = e.clientY - startY;
+
+        if (!hasMoved && Math.abs(dy) > 5) {
+          hasMoved = true;
+          btn.classList.add('is-moved', 'is-dragging');
+          frame.style.pointerEvents = 'none';
+        }
+
+        if (hasMoved) {
+          btn.style.top = clampTop(startTop + dy) + 'px';
+        }
+      });
+
+      function endDrag(e) {
+        if (!isDragging) return;
+        isDragging = false;
+        btn.classList.remove('is-dragging');
+        frame.style.pointerEvents = '';
+        try {
+          btn.releasePointerCapture(e.pointerId);
+        } catch (err) {}
+
+        if (hasMoved) {
+          try {
+            localStorage.setItem(STORAGE_KEY, parseFloat(btn.style.top));
+          } catch (err) {}
+          setTimeout(function () { hasMoved = false; }, 50);
+        }
+      }
+
+      btn.addEventListener('pointerup', endDrag);
+      btn.addEventListener('pointercancel', endDrag);
+
+      window.addEventListener('resize', function () {
+        if (btn.classList.contains('is-moved') && btn.style.top) {
+          btn.style.top = clampTop(parseFloat(btn.style.top)) + 'px';
+        }
+      });
+
+      function getFullscreenElement() {
+        return document.fullscreenElement ||
+          document.webkitFullscreenElement ||
+          document.mozFullScreenElement ||
+          document.msFullscreenElement ||
+          null;
+      }
+
+      function enterFullscreen() {
+        const el = document.documentElement;
+        if (el.requestFullscreen) return el.requestFullscreen();
+        if (el.webkitRequestFullscreen) return el.webkitRequestFullscreen();
+        if (el.mozRequestFullScreen) return el.mozRequestFullScreen();
+        if (el.msRequestFullscreen) return el.msRequestFullscreen();
+      }
+
+      function exitFullscreen() {
+        if (document.exitFullscreen) return document.exitFullscreen();
+        if (document.webkitExitFullscreen) return document.webkitExitFullscreen();
+        if (document.mozCancelFullScreen) return document.mozCancelFullScreen();
+        if (document.msExitFullscreen) return document.msExitFullscreen();
+      }
+
+      function updateButtonUI() {
+        const isFull = !!getFullscreenElement();
+        btn.classList.toggle('is-active', isFull);
+        iconSvg.innerHTML = isFull ? ICON_EXIT : ICON_ENTER;
+        label.textContent = isFull ? 'Keluar' : 'Full Layar';
+        btn.title = isFull ? 'Keluar Full Layar (Esc)' : 'Klik: Full Layar | Geser: Naik/Turun';
+        btn.blur();
+      }
+
+      btn.addEventListener('click', function (e) {
+        if (hasMoved) {
+          e.preventDefault();
+          e.stopPropagation();
+          return;
+        }
+        if (getFullscreenElement()) {
+          exitFullscreen();
+        } else {
+          const req = enterFullscreen();
+          if (req && typeof req.catch === 'function') {
+            req.catch(function () {});
+          }
+        }
+        btn.blur();
+      });
+
+      document.addEventListener('fullscreenchange', updateButtonUI);
+      document.addEventListener('webkitfullscreenchange', updateButtonUI);
+    })();
+  </script>
+
+</body>
+</html>
