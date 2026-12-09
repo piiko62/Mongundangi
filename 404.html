@@ -50,6 +50,8 @@
 
     /* TOMBOL FLOATING FULLSCREEN — DESKTOP: SLIM VERTIKAL TANPA IKON */
     .fs-float-btn {
+      --fs-rgb: 13, 110, 253;
+      --fs-color: #0a58ca;
       position: fixed;
       right: 10px;
       top: 50%;
@@ -61,10 +63,10 @@
       justify-content: center;
       gap: 4px;
       padding: 9px 5px;
-      border: 1px solid rgba(13, 110, 253, 0.45);
+      border: 1px solid rgba(var(--fs-rgb), 0.45);
       border-radius: 999px;
-      background: rgba(13, 110, 253, 0.22);
-      color: #0a58ca;
+      background: rgba(var(--fs-rgb), 0.22);
+      color: var(--fs-color);
       font-size: 11px;
       font-weight: 700;
       cursor: grab;
@@ -88,7 +90,7 @@
     @media (hover: hover) and (pointer: fine) {
       .fs-float-btn:hover {
         opacity: 1;
-        background: rgba(13, 110, 253, 0.88);
+        background: rgba(var(--fs-rgb), 0.88);
         border-color: rgba(255, 255, 255, 0.4);
         color: #ffffff;
       }
@@ -407,6 +409,22 @@
 
       document.addEventListener('fullscreenchange', updateButtonUI);
       document.addEventListener('webkitfullscreenchange', updateButtonUI);
+
+      function hexToRgb(hex) {
+    const clean = String(hex || '').trim().replace('#', '');
+    if (!/^[0-9a-fA-F]{6}$/.test(clean)) return null;
+    const num = parseInt(clean, 16);
+    return ((num >> 16) & 255) + ', ' + ((num >> 8) & 255) + ', ' + (num & 255);
+  }
+
+  window.addEventListener('message', function (e) {
+    if (!e.data || e.data.type !== 'UNDANGAN_THEME' || !e.data.primary) return;
+    const rgb = hexToRgb(e.data.primary);
+    if (!rgb) return;
+    btn.style.setProperty('--fs-rgb', rgb);
+    btn.style.setProperty('--fs-color', e.data.primary);
+  });
+      
     })();
   </script>
 
