@@ -177,6 +177,10 @@
       pointer-events: none;
     }
 
+    html.skip-wrapper-loader .page-loader {
+      display: none !important;
+    }
+
     .loader-spinner {
       width: 44px;
       height: 44px;
@@ -202,6 +206,18 @@
       to { transform: rotate(360deg); }
     }
   </style>
+
+  <script>
+  (function () {
+    var path = window.location.pathname.replace(/^\/+|\/+$/g, '');
+    var params = new URLSearchParams(window.location.search);
+    var isInviteOrDemo = (path && path !== 'index.html' && path !== '404.html') || params.has('demo');
+    if (isInviteOrDemo) {
+      document.documentElement.classList.add('skip-wrapper-loader');
+    }
+  })();
+</script>
+  
 </head>
 <body>
 <!-- LAYAR LOADING SAAT IFRAME DIMUAT -->
