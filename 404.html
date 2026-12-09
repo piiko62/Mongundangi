@@ -50,8 +50,8 @@
 
     /* TOMBOL FLOATING FULLSCREEN — DESKTOP: SLIM VERTIKAL TANPA IKON */
     .fs-float-btn {
-      --fs-rgb: 13, 110, 253;
-      --fs-color: #0a58ca;
+      --fs-rgb: 15, 23, 42;
+      --fs-color: #0f172a;
       position: fixed;
       right: 10px;
       top: 50%;
@@ -74,12 +74,20 @@
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
       transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
-      opacity: 0.8;
+      opacity: 0;
       user-select: none;
       -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
       touch-action: none;
       outline: none;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .fs-float-btn.is-theme-ready {
+      opacity: 0.8;
+      visibility: visible;
+      pointer-events: auto;
     }
 
     .fs-float-btn.is-moved {
@@ -182,12 +190,6 @@
     html.skip-wrapper-loader .page-loader {
       display: none !important;
     }
-
-    html.skip-wrapper-loader .fs-float-btn {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
     
     html.skip-wrapper-loader .fs-float-btn.is-theme-ready {
       opacity: 0.8;
@@ -275,14 +277,14 @@
         const path = window.location.pathname.replace(/^\/+|\/+$/g, '');
         const search = window.location.search || '';
         let targetUrl = GAS_EXEC_URL;
-    
+      
         if (path && path !== 'index.html' && path !== '404.html') {
           targetUrl += '/' + path;
         }
         if (search) {
           targetUrl += search;
         }
-    
+      
         frame.src = targetUrl;
       }
 
