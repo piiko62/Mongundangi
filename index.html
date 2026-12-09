@@ -213,9 +213,9 @@
   
   <iframe
     id="appFrame"
-    src="https://script.google.com/a/~/macros/s/AKfycbyTrYH4WgeJlZTDX_lN2ohLdcbfHa0iiTL4KLrcOq2O4hdvo_ByLvxkGZnn9pJg3fiRVQ/exec"
+    src=""
     title="Undangan Digital"
-    allow="geolocation; fullscreen"
+    allow="autoplay; clipboard-write; geolocation; fullscreen"
     allowfullscreen>
   </iframe>
 
@@ -239,6 +239,22 @@
       const STORAGE_KEY = 'fp_fs_btn_top_v2';
 
       const loader = document.getElementById('pageLoader');
+      const GAS_EXEC_URL = 'https://script.google.com/a/~/macros/s/AKfycbyTrYH4WgeJlZTDX_lN2ohLdcbfHa0iiTL4KLrcOq2O4hdvo_ByLvxkGZnn9pJg3fiRVQ/exec';
+
+      if (frame) {
+        const path = window.location.pathname.replace(/^\/+|\/+$/g, '');
+        const search = window.location.search || '';
+        let targetUrl = GAS_EXEC_URL;
+    
+        if (path && path !== 'index.html' && path !== '404.html') {
+          targetUrl += '/' + path;
+        }
+        if (search) {
+          targetUrl += search;
+        }
+    
+        frame.src = targetUrl;
+      }
 
       function hideLoader() {
         if (loader && !loader.classList.contains('is-hidden')) {
