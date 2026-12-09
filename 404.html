@@ -183,6 +183,18 @@
       display: none !important;
     }
 
+    html.skip-wrapper-loader .fs-float-btn {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    
+    html.skip-wrapper-loader .fs-float-btn.is-theme-ready {
+      opacity: 0.8;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
     .loader-spinner {
       width: 44px;
       height: 44px;
@@ -281,7 +293,12 @@
       }
 
       if (frame) {
-        frame.addEventListener('load', hideLoader);
+        frame.addEventListener('load', function () {
+          hideLoader();
+          setTimeout(function () {
+            btn.classList.add('is-theme-ready');
+          }, 800);
+        });
       }
       // Pengaman jika jaringan lambat agar loading tetap terbuka maksimal 10 detik
       setTimeout(hideLoader, 10000);
@@ -423,6 +440,7 @@
     if (!rgb) return;
     btn.style.setProperty('--fs-rgb', rgb);
     btn.style.setProperty('--fs-color', e.data.primary);
+    btn.classList.add('is-theme-ready');
   });
       
     })();
