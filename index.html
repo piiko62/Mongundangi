@@ -224,10 +224,11 @@
   </style>
 
   <script>
+    
   (function () {
     var path = window.location.pathname.replace(/^\/+|\/+$/g, '');
     var params = new URLSearchParams(window.location.search);
-    var isInviteOrDemo = (path && path !== 'index.html' && path !== '404.html') || params.has('demo');
+    var isInviteOrDemo = (path && path !== 'index.html' && path !== '404.html') || params.has('demo') || params.has('p');
     if (isInviteOrDemo) {
       document.documentElement.classList.add('skip-wrapper-loader');
     }
@@ -275,17 +276,33 @@
       const GAS_EXEC_URL = 'https://script.google.com/a/~/macros/s/AKfycbyTrYH4WgeJlZTDX_lN2ohLdcbfHa0iiTL4KLrcOq2O4hdvo_ByLvxkGZnn9pJg3fiRVQ/exec';
 
       if (frame) {
-        const path = window.location.pathname.replace(/^\/+|\/+$/g, '');
-        const search = window.location.search || '';
+        const params = new URLSearchParams(window.location.search);
+        const redirectPath = params.get('p');
+        params.delete('p');
+        const remainingSearch = params.toString();
+
+        if (redirectPath) {
+          window.history.replaceState(
+            null,
+            '',
+            '/' + redirectPath + (remainingSearch ? '?' + remainingSearch : '')
+          );
+        }
+
+        const path = (redirectPath || window.location.pathname).replace(/^\/+|\/+$/g, '');
         let targetUrl = GAS_EXEC_URL;
-      
+        const queryParts = [];
+
         if (path && path !== 'index.html' && path !== '404.html') {
-          targetUrl += '/' + path;
+          queryParts.push('u=' + encodeURIComponent(path));
         }
-        if (search) {
-          targetUrl += search;
+        if (remainingSearch) {
+          queryParts.push(remainingSearch);
         }
-      
+        if (queryParts.length) {
+          targetUrl += '?' + queryParts.join('&');
+        }
+
         frame.src = targetUrl;
       }
 
