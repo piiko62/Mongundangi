@@ -458,6 +458,11 @@
   window.addEventListener('message', function (e) {
     if (!e.data) return;
 
+    if (e.data.type === 'UNDANGAN_META' && e.data.title) {
+      document.title = e.data.title;
+      return;
+    }
+
     if (e.data.type === 'UNDANGAN_THEME' && e.data.primary) {
       const rgb = hexToRgb(e.data.primary);
       if (!rgb) return;
